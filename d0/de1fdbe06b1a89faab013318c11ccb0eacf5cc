@@ -1,0 +1,21 @@
+App/DesignGallery.swift
+  s_54ff62c3852bdd::t_2bc8b07de7f2bc 39,45-50,53
+README.md
+  s_54ff62c3852bdd::t_5b0decd769fd30 8-9,13-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d0de1fdbe06b1a89faab013318c11ccb0eacf5cc",
+  "prompts": {},
+  "sessions": {
+    "s_54ff62c3852bdd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd8304d1-d457-4b7d-9d55-bbba325c6c8a",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Khushal Bhardwaj <khushalbhardwaj0111@gmail.com>"
+    }
+  }
+}
