@@ -1,0 +1,19 @@
+App/PopoverView.swift
+  s_54ff62c3852bdd::t_4d0bc2e26e3217 81-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "84072b1f9cc18bcc20c1a10be6accc5e0edde2cd",
+  "prompts": {},
+  "sessions": {
+    "s_54ff62c3852bdd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd8304d1-d457-4b7d-9d55-bbba325c6c8a",
+        "model": "unknown"
+      },
+      "human_author": "Khushal Bhardwaj <khushalbhardwaj0111@gmail.com>"
+    }
+  }
+}
