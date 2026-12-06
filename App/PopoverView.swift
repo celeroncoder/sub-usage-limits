@@ -78,6 +78,9 @@ private struct ProviderCard: View {
             HStack(spacing: 8) {
                 ProviderIcon(kind: provider.kind).frame(width: 16, height: 16)
                 Text(provider.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                if let plan = provider.plan {
+                    Text("(\(plan))").font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                }
                 if provider.error != nil {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption)
@@ -104,9 +107,6 @@ private struct ProviderCard: View {
                 }
             }
             if isExpanded {
-                if let plan = provider.plan {
-                    detailLine("Plan", plan)
-                }
                 if let error = provider.error {
                     Text(error)
                         .font(.caption)
@@ -168,15 +168,6 @@ private struct ProviderCard: View {
             .lineLimit(1)
             bar.frame(height: 6)
         }
-    }
-
-    private func detailLine(_ label: String, _ value: String) -> some View {
-        HStack {
-            Text(label)
-            Spacer()
-            Text(value).foregroundStyle(.secondary)
-        }
-        .font(.caption)
     }
 }
 
