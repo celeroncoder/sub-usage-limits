@@ -36,23 +36,21 @@ private struct DesignGallery: View {
                 }
             }
             VStack(alignment: .leading, spacing: 10) {
-                Text("Expanded (both)").font(.title3.weight(.semibold)).foregroundStyle(.white)
+                Text("Expanded").font(.title3.weight(.semibold)).foregroundStyle(.white)
                 GalleryPane(snapshot: snapshot, style: .rings, expandsFirst: true)
             }
         }
         .padding(28)
         .background {
-            // A stand-in wallpaper so the glass has something to refract.
-            ZStack {
-                LinearGradient(
-                    colors: [Color(red: 0.07, green: 0.08, blue: 0.16), Color(red: 0.02, green: 0.02, blue: 0.05)],
-                    startPoint: .top, endPoint: .bottom)
-                Circle().fill(.blue.opacity(0.55)).frame(width: 520).blur(radius: 120).offset(x: -260, y: -80)
-                Circle().fill(.orange.opacity(0.45)).frame(width: 420).blur(radius: 110).offset(x: 180, y: 140)
-                Circle().fill(.purple.opacity(0.5)).frame(width: 460).blur(radius: 120).offset(x: 420, y: -120)
+            // The desktop picture, so the glass refracts what it would on the real desktop.
+            if let url = NSScreen.main.flatMap({ NSWorkspace.shared.desktopImageURL(for: $0) }),
+               let wallpaper = NSImage(contentsOf: url) {
+                Image(nsImage: wallpaper).resizable().scaledToFill()
+            } else {
+                Color(red: 0.07, green: 0.08, blue: 0.16)
             }
         }
-        .clipShape(.rect(cornerRadius: 28))
+        .clipped()
         .environment(\.colorScheme, .dark)
     }
 }

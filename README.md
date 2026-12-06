@@ -5,10 +5,20 @@
 A native macOS menu bar app that shows how much of your AI subscription limits is left.
 
 - **Menu bar**: the provider's mark and the percentage left in the current 5-hour window.
-- **Popover**: one glass card per provider with a single bar (5-hour usage drawn over weekly
-  usage). Click a card for each limit and its reset time.
+- **Popover**: one glass card per provider, as a ring gauge or a single bar. Click a card for
+  each limit and its reset time.
 - **Control Centre control** and a **desktop widget** that show the same numbers.
 - **Settings**: add, rename, disable or remove providers; choose which one the menu bar shows.
+
+## Screenshots
+
+In the menu bar:
+
+<img src="assets/screenshots/menubar.png" width="75" alt="Menu bar item showing the Claude mark and 85%">
+
+| Rings (default) | Bars | Expanded |
+| --- | --- | --- |
+| <img src="assets/screenshots/rings.png" width="300" alt="Popover with ring gauges"> | <img src="assets/screenshots/bars.png" width="300" alt="Popover with bars"> | <img src="assets/screenshots/expanded.png" width="300" alt="Expanded card with a bar per limit"> |
 
 Providers: **Claude** (Claude Code sign-in) and **Antigravity** (`agy` sign-in).
 
