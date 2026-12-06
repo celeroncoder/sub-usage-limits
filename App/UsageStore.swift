@@ -29,6 +29,10 @@ final class UsageStore {
         didSet { UserDefaults.standard.set(refreshMinutes, forKey: Keys.interval) }
     }
 
+    var popoverStyle: PopoverStyle {
+        didSet { UserDefaults.standard.set(popoverStyle.rawValue, forKey: Keys.style) }
+    }
+
     private(set) var snapshot: UsageSnapshot
     private(set) var isRefreshing = false
     private(set) var menuBarImage = NSImage()
@@ -40,6 +44,7 @@ final class UsageStore {
         static let configs = "providers"
         static let primary = "primaryProvider"
         static let interval = "refreshMinutes"
+        static let style = "popoverStyle"
     }
 
     private init() {
@@ -52,6 +57,7 @@ final class UsageStore {
         }
         primaryID = defaults.string(forKey: Keys.primary)
         refreshMinutes = max(1, defaults.object(forKey: Keys.interval) as? Int ?? 5)
+        popoverStyle = defaults.string(forKey: Keys.style).flatMap(PopoverStyle.init) ?? .rings
         snapshot = SnapshotFile.load()
         saveConfigs()
         syncSnapshotWithConfigs()

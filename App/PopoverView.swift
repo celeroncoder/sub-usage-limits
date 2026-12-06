@@ -14,20 +14,9 @@ struct PopoverView: View {
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, minHeight: 60)
                 }
-                GlassEffectContainer(spacing: 10) {
-                    VStack(spacing: 10) {
-                        ForEach(store.snapshot.providers) { provider in
-                            ProviderCard(
-                                provider: provider, now: context.date,
-                                isExpanded: expanded.contains(provider.id)
-                            ) {
-                                withAnimation(.snappy(duration: 0.25)) {
-                                    if expanded.remove(provider.id) == nil { expanded.insert(provider.id) }
-                                }
-                            }
-                        }
-                    }
-                }
+                ProviderList(
+                    providers: store.snapshot.providers, now: context.date,
+                    style: store.popoverStyle, expanded: $expanded)
                 footer(now: context.date)
             }
             .padding(14)
@@ -66,56 +55,85 @@ struct PopoverView: View {
     }
 }
 
-/// Collapsed: the provider and one bar. Click to see each limit with its reset time.
-private struct ProviderCard: View {
+struct ProviderList: View {
+    var providers: [ProviderSnapshot]
+    var now: Date
+    var style: PopoverStyle
+    @Binding var expanded: Set<String>
+
+    var body: some View {
+        GlassEffectContainer(spacing: 8) {
+            VStack(spacing: 8) {
+                ForEach(providers) { provider in
+                    ProviderCard(
+                        provider: provider, now: now, style: style,
+                        isExpanded: expanded.contains(provider.id)
+                    ) {
+                        withAnimation(.snappy(duration: 0.25)) {
+                            if expanded.remove(provider.id) == nil { expanded.insert(provider.id) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+enum PopoverStyle: String, CaseIterable, Identifiable {
+    /// One combined bar per provider.
+    case cards
+    /// A ring gauge per provider.
+    case rings
+
+    var id: String { rawValue }
+    var displayName: String { self == .cards ? "Bars" : "Rings" }
+}
+
+/// Collapsed: one bar or a ring gauge, by style. Click for a bar per limit with its reset time.
+struct ProviderCard: View {
     var provider: ProviderSnapshot
     var now: Date
+    var style: PopoverStyle
     var isExpanded: Bool
     var toggle: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                ProviderIcon(kind: provider.kind).frame(width: 16, height: 16)
-                Text(provider.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                if let plan = provider.plan {
-                    Text("(\(plan))").font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+            if isExpanded || provider.groups.isEmpty || style == .cards {
+                HStack(spacing: 8) {
+                    ProviderIcon(kind: provider.kind).frame(width: 16, height: 16)
+                    title
+                    Spacer(minLength: 8)
+                    if provider.groups.isEmpty, provider.error == nil {
+                        ProgressView().controlSize(.small)
+                    } else if !isExpanded, provider.groups.count == 1 {
+                        Text(UsageFormat.percentLeft(provider.groups[0].headline, at: now))
+                            .font(.subheadline.weight(.medium))
+                            .monospacedDigit()
+                    }
+                    chevron
                 }
-                if provider.error != nil {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                ForEach(provider.groups) { group in
+                    if isExpanded {
+                        expandedGroup(group)
+                    } else {
+                        barGroup(group)
+                    }
                 }
-                Spacer(minLength: 8)
-                if provider.groups.isEmpty, provider.error == nil {
-                    ProgressView().controlSize(.small)
-                } else if provider.groups.count == 1 {
-                    Text(UsageFormat.percentLeft(provider.groups[0].headline, at: now))
-                        .font(.subheadline.weight(.medium))
-                        .monospacedDigit()
-                }
-                Image(systemName: "chevron.right")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .rotationEffect(.degrees(isExpanded ? 90 : 0))
-            }
-            ForEach(provider.groups) { group in
-                if isExpanded {
-                    expandedGroup(group)
-                } else {
-                    collapsedGroup(group)
+            } else {
+                ForEach(Array(provider.groups.enumerated()), id: \.element.id) { index, group in
+                    collapsedGroup(group, isFirst: index == 0)
                 }
             }
-            if isExpanded {
-                if let error = provider.error {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            if isExpanded || provider.groups.isEmpty, let error = provider.error {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(12)
+        .padding(.horizontal, 12)
+        .padding(.vertical, isExpanded || style == .cards ? 12 : 9)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect(cornerRadius: 16))
         .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 16))
@@ -123,8 +141,28 @@ private struct ProviderCard: View {
         .help(isExpanded ? "Hide details" : "Show reset times")
     }
 
+    private var title: some View {
+        HStack(spacing: 5) {
+            Text(provider.name).font(.subheadline.weight(.semibold))
+            if let plan = provider.plan {
+                Text("(\(plan))").font(.subheadline).foregroundStyle(.secondary)
+            }
+            if provider.error != nil {
+                Image(systemName: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
+            }
+        }
+        .lineLimit(1)
+    }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.right")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.tertiary)
+            .rotationEffect(.degrees(isExpanded ? 90 : 0))
+    }
+
     @ViewBuilder
-    private func collapsedGroup(_ group: LimitGroup) -> some View {
+    private func barGroup(_ group: LimitGroup) -> some View {
         if provider.groups.count > 1 {
             HStack {
                 Text(group.name)
@@ -136,6 +174,44 @@ private struct ProviderCard: View {
         }
         UsageBar(session: group.session?.used(at: now), weekly: group.weekly?.used(at: now))
             .frame(height: 8)
+    }
+
+    /// Weekly on the outer ring, 5-hour on the inner one, the provider's mark in the middle.
+    private func collapsedGroup(_ group: LimitGroup, isFirst: Bool) -> some View {
+        HStack(spacing: 10) {
+            ZStack {
+                ring(group.weekly, opacity: 0.45, inset: 0)
+                ring(group.session, opacity: 0.95, inset: 5)
+                ProviderIcon(kind: provider.kind).frame(width: 10, height: 10)
+            }
+            .frame(width: 34, height: 34)
+            VStack(alignment: .leading, spacing: 0) {
+                if provider.groups.count > 1 {
+                    Text("\(provider.name) · \(group.name)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                } else {
+                    title
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(group.headline.map { "\(Int($0.remaining(at: now).rounded()))%" } ?? "—")
+                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                    Text("left").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 8)
+            if isFirst { chevron }
+        }
+    }
+
+    private func ring(_ window: UsageWindow?, opacity: Double, inset: CGFloat) -> some View {
+        ZStack {
+            Circle().stroke(.primary.opacity(0.12), lineWidth: 3.5)
+            Circle()
+                .trim(from: 0, to: (window?.used(at: now) ?? 0) / 100)
+                .stroke(.primary.opacity(opacity), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .padding(inset + 1.75)
     }
 
     @ViewBuilder

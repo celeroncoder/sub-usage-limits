@@ -45,12 +45,12 @@ struct UsageBar: View {
     }
 
     private var weeklyColor: Color {
-        template ? .black.opacity(0.5) : .blue.opacity(0.45)
+        template ? .black.opacity(0.5) : .primary.opacity(0.38)
     }
 
     private var sessionColor: Color {
         if template { return .black }
-        return (session ?? 0) >= 90 ? .red : .primary.opacity(0.75)
+        return (session ?? 0) >= 90 ? .red : .primary.opacity(0.9)
     }
 }
 

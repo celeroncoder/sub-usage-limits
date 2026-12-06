@@ -26,6 +26,12 @@ struct SettingsView: View {
             }
 
             Section("Menu Bar") {
+                Picker("Popover style", selection: $store.popoverStyle) {
+                    ForEach(PopoverStyle.allCases) { style in
+                        Text(style.displayName).tag(style)
+                    }
+                }
+                .pickerStyle(.segmented)
                 Picker("Show limits for", selection: $store.primaryID) {
                     Text("First available").tag(String?.none)
                     ForEach(store.configs.filter(\.enabled)) { config in
