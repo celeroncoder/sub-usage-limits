@@ -1,0 +1,71 @@
+README.md
+  s_54ff62c3852bdd::t_8d673c127560d9 6-26
+  s_54ff62c3852bdd::t_1a0eee8b3911cd 1,3,5,27-49
+App/Assets.xcassets/ClaudeMark.imageset/claude.svg
+  s_54ff62c3852bdd::t_61048522b0cf9c 1
+App/Assets.xcassets/ClaudeMark.imageset/Contents.json
+  s_54ff62c3852bdd::t_61048522b0cf9c 1-16
+App/Assets.xcassets/AppIcon.appiconset/Contents.json
+  s_54ff62c3852bdd::t_04b05a9a3c5c1e 1-68
+App/UsageStore.swift
+  s_54ff62c3852bdd::t_9de7f0d5c4ffc9 194
+  s_54ff62c3852bdd::t_292c749dc14d86 165-166,183,185,190-193,195-197
+  s_54ff62c3852bdd::t_fdd8246bc3fef3 1-115,122,126-128,130,133-136,138,140-164,167-174,181-182,184,186-189,198-204
+  s_54ff62c3852bdd::t_aeeb7d59fef9c8 116-121,123-125,129,131-132,137,139,175-180
+Shared/UsageModels.swift
+  s_54ff62c3852bdd::t_8d6c9bd35a6caa 1-31,33-44,46-51,53-135
+  s_54ff62c3852bdd::t_aeeb7d59fef9c8 32,45,52
+App/Assets.xcassets/Contents.json
+  s_54ff62c3852bdd::t_61048522b0cf9c 1
+App/ProcessRunner.swift
+  s_54ff62c3852bdd::t_fdd8246bc3fef3 1-135
+scripts/make-icon.swift
+  s_54ff62c3852bdd::t_dcab4e27c280bc 1-71
+Widget/Widget.entitlements
+  s_54ff62c3852bdd::t_68e79cde75a60d 1-12
+App/Info.plist
+  s_54ff62c3852bdd::t_68e79cde75a60d 1-28
+App/SettingsView.swift
+  s_54ff62c3852bdd::t_68e79cde75a60d 1-64,66-95
+  s_54ff62c3852bdd::t_1469601d72f2c8 65
+App/Assets.xcassets/AntigravityMark.imageset/Contents.json
+  s_54ff62c3852bdd::t_1469601d72f2c8 1-12
+Widget/SubLimitsWidget.swift
+  s_54ff62c3852bdd::t_68e79cde75a60d 1-166
+Widget/Info.plist
+  s_54ff62c3852bdd::t_68e79cde75a60d 1-29
+App/PopoverView.swift
+  s_54ff62c3852bdd::t_68e79cde75a60d 1-5,7-19,28-37,39-50,52-53,56,64,66-68,70-72,75-77,85,98-99,104-105,116-119,180,185,194-195
+  s_54ff62c3852bdd::t_9de7f0d5c4ffc9 51,54-55,57-63,65
+  s_54ff62c3852bdd::t_1469601d72f2c8 6,20-27,69,73-74,78-84,86-97,100-103,106-115,120-179,181-184,186-193
+  s_54ff62c3852bdd::t_db17c58b795016 38
+App/Providers.swift
+  s_54ff62c3852bdd::t_aeeb7d59fef9c8 12
+  s_54ff62c3852bdd::t_68e79cde75a60d 109-111
+  s_54ff62c3852bdd::t_fdd8246bc3fef3 1-11,13-108,112-219
+project.yml
+  s_54ff62c3852bdd::t_8d6c9bd35a6caa 1-29,31-52
+  s_54ff62c3852bdd::t_04b05a9a3c5c1e 30
+App/SubLimitsApp.swift
+  s_54ff62c3852bdd::t_68e79cde75a60d 1-19
+.gitignore
+  s_54ff62c3852bdd::t_8d6c9bd35a6caa 1-5
+Shared/UsageBar.swift
+  s_54ff62c3852bdd::t_8d6c9bd35a6caa 1-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fb4952a9e5266a10e5be353e9c4ab0407c2e59b0",
+  "prompts": {},
+  "sessions": {
+    "s_54ff62c3852bdd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd8304d1-d457-4b7d-9d55-bbba325c6c8a",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Khushal Bhardwaj <khushalbhardwaj0111@gmail.com>"
+    }
+  }
+}
