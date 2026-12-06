@@ -1,0 +1,16 @@
+README.md
+  h_a40223b43c8a58 1-5
+assets/icon.svg
+  h_a40223b43c8a58 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "34ccbc646bd9747ca908c1723d31e49f1f853cc1",
+  "prompts": {},
+  "humans": {
+    "h_a40223b43c8a58": {
+      "author": "Khushal Bhardwaj <khushalbhardwaj0111@gmail.com>"
+    }
+  }
+}
