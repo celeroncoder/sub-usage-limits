@@ -172,16 +172,28 @@ enum AntigravityFetcher {
         guard let agy = await ExecutableFinder.find("agy", override: config.executablePath) else {
             throw FetchError(message: "Antigravity CLI (agy) not found. Set its path in Settings.")
         }
+        do {
+            return try await read(agy)
+        } catch {
+            // Reads fail now and then, apparently while other agy sessions are running; one retry
+            // usually succeeds.
+            try await Task.sleep(for: .seconds(3))
+            return try await read(agy)
+        }
+    }
+
+    private static func read(_ agy: URL) async throws -> FetchResult {
         let output = try await ProcessRunner.run(agy, arguments: ["usage", "--json"], timeout: 30)
         let stderr = String(data: output.stderr, encoding: .utf8) ?? ""
         guard output.status == 0 else {
+            DiagnosticsLog.write("agy usage exited \(output.status): \(stderr.suffix(2000))")
             if stderr.range(of: "please sign in", options: .caseInsensitive) != nil {
                 throw FetchError(message: "Sign in to Antigravity with Google to see limits.")
             }
             if stderr.contains(#"unexpected argument "usage""#) {
                 throw FetchError(message: "Update Antigravity to 1.5.22 or newer to see limits.")
             }
-            throw FetchError(message: "Could not read Antigravity limits.")
+            throw FetchError(message: "Could not read Antigravity limits (\(reason(output.status, stderr))).")
         }
         guard let root = try? JSONSerialization.jsonObject(with: output.stdout) as? [String: Any],
               root["status"] as? String == "SUCCESS",
@@ -189,7 +201,8 @@ enum AntigravityFetcher {
               let data = command["data"] as? [String: Any],
               let rawGroups = data["groups"] as? [[String: Any]]
         else {
-            throw FetchError(message: "Could not read Antigravity limits.")
+            DiagnosticsLog.write("agy usage returned unreadable output: \(String(decoding: output.stdout.prefix(2000), as: UTF8.self))")
+            throw FetchError(message: "Antigravity returned limits that could not be read.")
         }
 
         var groups: [LimitGroup] = []
@@ -215,5 +228,28 @@ enum AntigravityFetcher {
             throw FetchError(message: "Antigravity did not return usable quota information.")
         }
         return FetchResult(plan: nil, groups: groups)
+    }
+
+    /// The last line of agy's error output, or how the process ended.
+    private static func reason(_ status: Int32, _ stderr: String) -> String {
+        if status == SIGTERM { return "timed out" }
+        let line = stderr.split(separator: "\n").last { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        return line.map { String($0.prefix(120)) } ?? "exit \(status)"
+    }
+}
+
+/// Failure details for debugging, in ~/Library/Logs/SubLimits.log.
+enum DiagnosticsLog {
+    static func write(_ message: String) {
+        let url = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Logs/SubLimits.log")
+        let line = "\(Date().formatted(.iso8601)) \(message)\n"
+        if let handle = try? FileHandle(forWritingTo: url) {
+            defer { try? handle.close() }
+            // Keep the log small: start over past 1 MB.
+            if (try? handle.seekToEnd()) ?? 0 > 1_000_000 { try? handle.truncate(atOffset: 0) }
+            try? handle.write(contentsOf: Data(line.utf8))
+        } else {
+            try? Data(line.utf8).write(to: url)
+        }
     }
 }
